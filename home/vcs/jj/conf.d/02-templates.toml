@@ -43,12 +43,6 @@ if(first_line_in_hunk,
 ) ++ pad_start(4, line_number) ++ ": " ++ content
 '''
 
-"format_commit_bookmarks(commit)" = '''separate(" ",
-  commit.working_copies(),
-  commit.tags(),
-  commit.bookmarks(),
-)'''
-
 "format_description(commit)" = '''separate(" ",
   if(empty, label("empty", "(empty)")),
   if(commit.description(),
