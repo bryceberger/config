@@ -1,4 +1,8 @@
---when.environments = ["OMPCODE", "PI_CODING_AGENT"]
+--when.environments = [
+  "AI_AGENT",
+  "OMPCODE",
+  "PI_CODING_AGENT",
+]
 
 [ui]
 paginate = "never"
