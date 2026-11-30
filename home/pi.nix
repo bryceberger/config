@@ -9,7 +9,7 @@
     src = ./pi/extensions;
     pname = "pi-extensions";
     version = "0.0.0";
-    npmDepsHash = "sha256-bvbqGeYeM7B6q9uGJvjm9kjk+MdadmBgUM1lchehNW4=";
+    npmDepsHash = "sha256-O1CXMepf9/IuXImPkQ6wF2MBtXK8ZfYjjYC0ubQzaYo=";
     dontNpmBuild = true;
   };
 
@@ -28,7 +28,12 @@
     tuiMode = "regular";
     theme = "dark-catppuccin";
     steeringMode = "all";
-    showCacheMissNotices = true;
+    notices = {
+      cacheMisses = true;
+      cacheWarming = true;
+      compactionCosts = true;
+      reasoningDrops = true;
+    };
     terminal.showTerminalProgress = true;
   };
 in {
