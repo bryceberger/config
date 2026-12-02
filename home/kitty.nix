@@ -21,6 +21,7 @@
 
       tab_bar_style = "powerline";
       tab_title_max_length = 30;
+      active_tab_font_style = "normal";
     };
 
     # yes "==" and "!=" ligatures
@@ -39,7 +40,7 @@
 
     keybindings = {
       "f3" = "launch --cwd=current --type=os-window";
-      "f4" = "launch --cwd=current --type=os-window --os-window-class=floatingkitty";
+      "ctrl+shift+t" = "launch --cwd=current --type=tab";
       "ctrl+alt+plus" = "change_font_size current 12.0";
       "ctrl+shift+p>c" = "kitten hints --program - --type regex --regex [zyxwvutsrqponmlk]{8,32}";
     };
