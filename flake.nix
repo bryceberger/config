@@ -3,6 +3,9 @@
     nixpkgs.url = "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst";
     flake-utils.url = "github:numtide/flake-utils";
 
+    iets.url = "github:numtide/iets";
+    iets.inputs.nixpkgs.follows = "nixpkgs";
+
     rust-overlay.url = "github:oxalica/rust-overlay";
     rust-overlay.inputs.nixpkgs.follows = "nixpkgs";
 
@@ -50,7 +53,10 @@
       (import ./overlays.nix)
       inputs.jj.overlays.default
       inputs.nur.overlays.default
-      (_: _: {maple-font = inputs.maple-font.packages.${system}.default;})
+      (_: _: {
+        iets = inputs.iets.packages.${system}.default;
+        maple-font = inputs.maple-font.packages.${system}.default;
+      })
     ];
 
     registry = {

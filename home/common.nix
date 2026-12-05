@@ -13,6 +13,7 @@
   };
   home.packages = with pkgs; [
     dix
+    iets
     rom
     streampager
   ];
