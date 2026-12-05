@@ -1,6 +1,7 @@
 {
   pkgs,
   lib,
+  hostname,
   ...
 }: let
   json = pkgs.formats.json {};
@@ -9,7 +10,7 @@
     src = ./pi/extensions;
     pname = "pi-extensions";
     version = "0.0.0";
-    npmDepsHash = "sha256-O1CXMepf9/IuXImPkQ6wF2MBtXK8ZfYjjYC0ubQzaYo=";
+    npmDepsHash = "sha256-Ip6P/HbbJe4i+Kg1EYl6xJiQ6DMzv4efsB9mOIIWBGc=";
     dontNpmBuild = true;
   };
 
@@ -23,7 +24,10 @@
     enableInstallTelemetry = false;
 
     defaultProvider = "llama-swap";
-    defaultModel = "qwen3.8:27b-q5";
+    defaultModel =
+      if hostname == "mimas"
+      then "qwen4:35b-a3b"
+      else "qwen4:35b-a3b";
 
     tuiMode = "regular";
     theme = "dark-catppuccin";
