@@ -54,6 +54,17 @@
       gitRepoHash = "sha256:1r66fhqrdjd52zmn3ajksjkc1lpkx7fh8iya5hj99ids2s52ciiy";
     };
 
+  qwen4 =
+    fetchModelFiles "unsloth/Qwen4-35B-A3B-GGUF" [
+      "mmproj-BF16.gguf"
+      "MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf"
+      "UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"
+      "UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf"
+    ] {
+      rev = "93903a4ac761af2b3f55e5f42e42a5264031f542";
+      fileTreeHash = "sha256-Zuh+jse0Va9jQHNPCA9cug3l6mPiagLCnUUrH1pwj6g=";
+      gitRepoHash = "sha256-r8fpUYHh8Yc9iQCrjp0luHZL7ZmqG1Qe3Zz+xQ44Cf0=";
+    };
 in {
   systemd.services.llama-swap = let
     port = 9292;
@@ -115,6 +126,37 @@ in {
 
         spec-draft-model = qwen38-flash-next."MTP/mtp-Qwen3.8-Flash-Next-shared-IQ3K-IQ4NL-FR65k.gguf";
         spec-type = "ngram-simple,draft-mtp";
+      };
+      aliases = [alias];
+      capabilities = {
+        "in" = ["text"];
+        out = ["text"];
+        tools = true;
+        context = context;
+      };
+    };
+
+    settings.models."qwen4:35b-a3b" = let
+      context = 262144;
+      alias = "qwen4:35b-a3b";
+    in {
+      cmd = llama-swap-cmd qwen4."UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf" {
+        alias = alias;
+        ctx-size = context;
+
+        # override-tensor = "per_layer_token_embd=CPU";
+        # load-mode = "mmap";
+        # lazy-mode = "on";
+
+        cache-type-k = "q4_0";
+        cache-type-v = "q4_0";
+
+        spec-type = "draft-mtp";
+        spec-draft-n-max = 2;
+        spec-draft-model = qwen4."MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf";
+
+        parallel = 1;
+        flash-attn = "on";
       };
       aliases = [alias];
       capabilities = {
