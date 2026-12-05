@@ -39,14 +39,33 @@
     fileTreeHash = "sha256-N7PVnYrXCvB05t4xsTZZF6CdSCitgJZa3QQNMDCqrcc=";
     gitRepoHash = "sha256-eY/zo6QuryVdt2S58qmtehKna92ogQvklTLr6ALXpXA=";
   };
+
+  qwen38-flash-next = let
+    f = lib.strings.fixedWidthNumber 5;
+    ns = lib.range 1 33;
+    files = map (n: "Qwen3.8-Flash-Next-Avalon-IQ3KS-${f n}-of-${f 33}.gguf") ns;
+    extra-files = [
+      "MTP/mtp-Qwen3.8-Flash-Next-shared-IQ3K-IQ4NL-FR65k.gguf"
+    ];
+  in
+    fetchModelFiles "freriadoc/Qwen3.8-Flash-Next-Avalon-GGUF" (files ++ extra-files) {
+      rev = "372fe3a4e572c5ba75a90e579de0695633d083a8";
+      fileTreeHash = "sha256:0j7qv1c0r72x5ssvnsp0vfx5xjswgk0xbc888brsf6zilakn5n0v";
+      gitRepoHash = "sha256:1r66fhqrdjd52zmn3ajksjkc1lpkx7fh8iya5hj99ids2s52ciiy";
+    };
+
 in {
   systemd.services.llama-swap = let
     port = 9292;
     settings.globalTTL = 600;
+    settings.store.path = "/var/lib/llama-swap/store.sqlite";
+
     settings.models."qwen3.8:27b-q4" = let
       context = 128000;
+      alias = "qwen3.8:27b";
     in {
       cmd = llama-swap-cmd qwen38 {
+        alias = alias;
         ctx-size = context;
 
         temp = 1.0;
@@ -66,7 +85,7 @@ in {
         reasoning-format = "deepseek";
         reasoning-preserve = true;
       };
-      aliases = ["qwen3.8:27b"];
+      aliases = [alias];
       capabilities = {
         "in" = ["text"];
         out = ["text"];
@@ -74,7 +93,38 @@ in {
         context = context;
       };
     };
-    settings.store.path = "/var/lib/llama-swap/store.sqlite";
+
+    settings.models."qwen3.8:flash-next-iq3_ks" = let
+      context = 64000;
+      alias = "qwen3.8:flash-next-iq3_ks";
+    in {
+      cmd = make-cmd (lib.getExe' pkgs.avalon "llama-server") {
+      # cmd = make-cmd (lib.getExe' pkgs.llama-cpp-rocm "llama-server") {
+        model = qwen38-flash-next."Qwen3.8-Flash-Next-Avalon-IQ3KS-00001-of-00033.gguf";
+        port = "\${PORT}";
+        alias = alias;
+        ctx-size = context;
+
+        # batch-size = 32768;
+        # ubatch-size = 32768;
+        flash-attn = "on";
+
+        cache-type-k = "q8_0";
+        cache-type-v = "q8_0";
+        parallel = 1;
+
+        spec-draft-model = qwen38-flash-next."MTP/mtp-Qwen3.8-Flash-Next-shared-IQ3K-IQ4NL-FR65k.gguf";
+        spec-type = "ngram-simple,draft-mtp";
+      };
+      aliases = [alias];
+      capabilities = {
+        "in" = ["text"];
+        out = ["text"];
+        tools = true;
+        context = context;
+      };
+    };
+
     configFile = (pkgs.formats.yaml {}).generate "config.yaml" settings;
   in {
     description = "Model swapping for LLaMA C++ Server (or any local OpenAPI compatible server)";

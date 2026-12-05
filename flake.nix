@@ -29,6 +29,9 @@
     nix-hug.url = "github:eordano/nix-hug";
     nix-hug.inputs.nixpkgs.follows = "nixpkgs";
 
+    avalon.url = "github:freriadoc/Avalon";
+    avalon.inputs.nixpkgs.follows = "nixpkgs";
+
     maple-font.url = "github:bryceberger/maple-font/main";
     maple-font.inputs.nixpkgs.follows = "nixpkgs";
   };
@@ -40,13 +43,7 @@
   } @ inputs: let
     system = "x86_64-linux";
 
-    pkgs = import nixpkgs {
-      inherit system overlays;
-      config.allowUnfree = true;
-      config.rocmSupport = true;
-    };
-
-    overlays = [
+    overlays.default = [
       # The local overlay must run after the helix one so that its `helix`
       # override (see overlays.nix) is not clobbered.
       inputs.helix.overlays.default
@@ -59,6 +56,38 @@
       })
     ];
 
+    overlays.janus = [
+      (final: prev: {
+        avalon = prev.llama-cpp.overrideAttrs (old: {
+          src = inputs.avalon;
+          rocmSupport = true;
+          rocmGpuTarges = ["gfx1100"];
+          doCheck = false;
+          npmRoot = "tools/ui";
+          npmDepsHash = "sha256-XLtEZsSFdk+2SyfXzBp8HQ2e27PQPpDCn1YjePU1/9w=";
+        });
+        rocmPackages = prev.rocmPackages.overrideScope (fs: ps: {
+          clr = ps.clr.override {
+            localGpuTargets = ["gfx1100"];
+          };
+        });
+      })
+    ];
+
+    make-pkgs = hostname:
+      import nixpkgs {
+        inherit system;
+        overlays =
+          overlays.default
+          ++ (
+            if hostname != null
+            then overlays.${hostname} or []
+            else []
+          );
+        config.allowUnfree = true;
+        config.rocmSupport = true;
+      };
+
     registry = {
       # useful to do `nix shell np#hello` and get it from the *local* nixpkgs,
       # instead of downloading the same commit again
@@ -69,7 +98,9 @@
       ];
     };
     nixosConfigurations = let
-      make_system = hostname:
+      make_system = hostname: let
+        pkgs = make-pkgs hostname;
+      in
         nixpkgs.lib.nixosSystem {
           inherit system pkgs;
           specialArgs = {inherit hostname inputs system;};
@@ -94,7 +125,9 @@
       make ["luna" "janus" "encaladus"];
 
     homeConfigurations = let
-      make_home = args:
+      make_home = args: let
+        pkgs = make-pkgs args.hostname;
+      in
         home-manager.lib.homeManagerConfiguration {
           inherit pkgs;
           extraSpecialArgs = args // {inherit inputs system;};
@@ -133,15 +166,16 @@
       ];
 
     both = user: host:
-      pkgs.linkFarm "both" {
+      (make-pkgs host).linkFarm "both" {
         system = nixosConfigurations.${host}.config.system.build.toplevel;
         home = homeConfigurations."${user}@${host}".config.home.activationPackage;
       };
   in {
-    inherit pkgs nixosConfigurations homeConfigurations;
+    inherit nixosConfigurations homeConfigurations;
+    pkgs = make-pkgs null;
     packages.${system}.home-manager = home-manager.packages.${system}.default;
-    devShells.${system}.default = pkgs.mkShellNoCC {
-      packages = with pkgs; [
+    devShells.${system}.default = (make-pkgs null).mkShellNoCC {
+      packages = with (make-pkgs null); [
         dix
         just
         rom
