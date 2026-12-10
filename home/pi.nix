@@ -26,7 +26,7 @@
     defaultProvider = "llama-swap";
     defaultModel =
       if hostname == "mimas"
-      then "qwen4:35b-a3b"
+      then "qwen3.8:flash-next"
       else "qwen4:35b-a3b";
 
     tuiMode = "regular";

@@ -78,6 +78,10 @@
     taplo = lsp ["taplo" "lsp" "stdio"] {
       root_dir = [".git" "*.toml"];
     };
+    tinymist.config = {
+      fontPaths = [".fonts"];
+      formatterProseWrap = "sentence";
+    };
     ty = lsp ["ty" "server"] {};
     veryl-ls = lsp ["veryl-ls"] {};
   };

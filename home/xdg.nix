@@ -29,6 +29,8 @@ in {
     STACK_ROOT = "${data}/stack";
     STACK_XDG = 1;
     WINEPREFIX = "${data}/wine";
+
+    RUSTUP_AUTO_INSTALL = 0;
   };
 
   xdg.configFile = {
