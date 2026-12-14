@@ -4,7 +4,8 @@
   "dependencies": {
     "@danielmeneses/pi-llama-swap": "^0.1",
     "@juicesharp/rpiv-ask-user-question": "^2",
-    "billion-context": "^0.1"
+    "billion-context": "^0.1",
+    "pi-cli-guard": "^0.3"
   },
   "allowScripts": {
     "protobufjs": false,

@@ -10,7 +10,7 @@
     src = ./pi/extensions;
     pname = "pi-extensions";
     version = "0.0.0";
-    npmDepsHash = "sha256-Ip6P/HbbJe4i+Kg1EYl6xJiQ6DMzv4efsB9mOIIWBGc=";
+    npmDepsHash = "sha256-n164x2apOGiN2yIuws8CdA+a95mz1V6Oh5WeWmPikus=";
     dontNpmBuild = true;
   };
 
