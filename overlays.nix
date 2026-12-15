@@ -4,11 +4,12 @@ final: prev: {
   streampager = final.callPackage ./overlays/streampager.nix {};
   ups-apply = final.callPackage ./overlays/ups-apply.nix {};
 
-  # https://github.com/helix-editor/helix/issues/16431#issuecomment-6543022913
+  # perl grammar: https://github.com/helix-editor/helix/issues/16431#issuecomment-6543022913
+  # weird wrapping: https://github.com/helix-editor/helix/pull/16341#issuecomment-7748573818
   helix = let
-    addPatches = oldAttrs: {
+    unwrapped = prev.helix.unwrapped.overrideAttrs (oldAttrs: {
       patches = oldAttrs.patches or [] ++ [./overlays/helix/relative-worktrees.patch];
-    };
+    });
     grammarOverlays = [
       (_final: previous: {
         perl = previous.perl.overrideAttrs (_old: {
@@ -22,6 +23,18 @@ final: prev: {
         });
       })
     ];
+    runtime = prev.helix.override {inherit grammarOverlays;};
   in
-    (prev.helix.overrideAttrs addPatches).override {inherit grammarOverlays;};
+    final.runCommand "helix-${unwrapped.version}" {
+      inherit (unwrapped) version meta;
+    } ''
+      cp -r ${unwrapped} $out
+      chmod -R u+w $out
+      mkdir -p $out/libexec/helix
+      ln -s ${runtime.passthru.runtimeDir} $out/libexec/helix/runtime
+      for f in $out/bin/*; do
+        mv "$f" $out/libexec/helix/
+        ln -s "../libexec/helix/$(basename "$f")" "$f"
+      done
+    '';
 }
